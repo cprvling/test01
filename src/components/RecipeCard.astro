@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  heroImage?: string;
+  category: string;
+  prepTime: string;
+  cookTime: string;
+  tags: string[];
+}
+const { title, description, slug, heroImage, category, prepTime, cookTime, tags } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<article class="recipe-card">
+  {heroImage && <img src={heroImage} alt={title} loading="lazy" class="card-image" />}
+  <div class="card-body">
+    <a href={`${base}/categories/${category.toLowerCase()}`} class="category-badge">{category}</a>
+    <h2><a href={`${base}/recipes/${slug}`}>{title}</a></h2>
+    <p>{description}</p>
+    <div class="card-meta">
+      <span>⏱ Prep: {prepTime}</span>
+      <span>🍳 Cook: {cookTime}</span>
+    </div>
+    <div class="tags">
+      {tags.map(tag => <a href={`${base}/tags/${tag}`} class="tag">{tag}</a>)}
+    </div>
+  </div>
+</article>

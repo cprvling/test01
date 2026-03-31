@@ -1,0 +1,94 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  heroImage?: string;
+  tags?: string[];
+  category: string;
+  servings: number;
+  prepTime: string;
+  cookTime: string;
+  totalTime?: string;
+  ingredients: string[];
+  steps: string[];
+  notes?: string;
+}
+
+const {
+  title, description, pubDate, updatedDate, heroImage, tags = [],
+  category, servings, prepTime, cookTime, totalTime, ingredients, steps, notes
+} = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={title} description={description} image={heroImage}>
+  <article class="recipe">
+    {heroImage && (
+      <div class="hero-image">
+        <img src={heroImage} alt={title} loading="lazy" />
+      </div>
+    )}
+    <div class="recipe-header">
+      <h1>{title}</h1>
+      <p class="description">{description}</p>
+      <div class="meta">
+        <FormattedDate date={pubDate} />
+        {updatedDate && <span class="updated"> · Updated <FormattedDate date={updatedDate} /></span>}
+      </div>
+      <div class="recipe-meta-grid">
+        <div class="meta-item"><span class="label">Prep</span><span>{prepTime}</span></div>
+        <div class="meta-item"><span class="label">Cook</span><span>{cookTime}</span></div>
+        {totalTime && <div class="meta-item"><span class="label">Total</span><span>{totalTime}</span></div>}
+        <div class="meta-item"><span class="label">Servings</span><span>{servings}</span></div>
+      </div>
+      <div class="recipe-taxonomy">
+        <a href={`${base}/categories/${category.toLowerCase()}`} class="category-badge">{category}</a>
+        {tags.map(tag => (
+          <a href={`${base}/tags/${tag}`} class="tag">{tag}</a>
+        ))}
+      </div>
+    </div>
+
+    <div class="recipe-body">
+      <section class="ingredients-section">
+        <h2>Ingredients</h2>
+        <ul class="ingredients-list">
+          {ingredients.map((ing, i) => (
+            <li>
+              <label>
+                <input type="checkbox" id={`ing-${i}`} />
+                <span>{ing}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="instructions-section">
+        <h2>Instructions</h2>
+        <ol class="steps-list">
+          {steps.map(step => <li>{step}</li>)}
+        </ol>
+      </section>
+
+      {notes && (
+        <section class="notes-section">
+          <h2>Notes & Substitutions</h2>
+          <p>{notes}</p>
+        </section>
+      )}
+
+      <div class="recipe-prose">
+        <slot />
+      </div>
+    </div>
+
+    <div class="print-btn-wrap no-print">
+      <button onclick="window.print()" class="print-btn">🖨️ Print Recipe</button>
+    </div>
+  </article>
+</BaseLayout>

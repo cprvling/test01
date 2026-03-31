@@ -1,0 +1,27 @@
+---
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  slug: string;
+  pubDate: Date;
+  heroImage?: string;
+  tags: string[];
+}
+const { title, description, slug, pubDate, heroImage, tags } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<article class="blog-card">
+  {heroImage && <img src={heroImage} alt={title} loading="lazy" class="card-image" />}
+  <div class="card-body">
+    <h2><a href={`${base}/blog/${slug}`}>{title}</a></h2>
+    <p class="excerpt">{description}</p>
+    <div class="card-footer">
+      <FormattedDate date={pubDate} />
+      <div class="tags">
+        {tags.map(tag => <a href={`${base}/tags/${tag}`} class="tag">{tag}</a>)}
+      </div>
+    </div>
+  </div>
+</article>

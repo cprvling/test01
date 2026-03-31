@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+}
+
+const { title, description = 'A personal kitchen blog and recipe collection.', image, canonicalURL } = Astro.props;
+const siteTitle = 'My Kitchen';
+const fullTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
+const resolvedImage = image ? new URL(image, Astro.site).toString() : undefined;
+const base = import.meta.env.BASE_URL;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  {canonicalURL && <link rel="canonical" href={canonicalURL} />}
+  <!-- OpenGraph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  {resolvedImage && <meta property="og:image" content={resolvedImage} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+  {resolvedImage && <meta name="twitter:image" content={resolvedImage} />}
+  <link rel="alternate" type="application/rss+xml" title={`${siteTitle} Blog RSS`} href={`${base}/rss.xml`} />
+  <link rel="sitemap" href={`${base}/sitemap-index.xml`} />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href={`${base}/`} class="site-title">🍳 My Kitchen</a>
+      <nav>
+        <a href={`${base}/recipes`}>Recipes</a>
+        <a href={`${base}/blog`}>Blog</a>
+        <a href={`${base}/about`}>About</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="container">
+      <slot />
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <p>© {new Date().getFullYear()} My Kitchen · Made with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></p>
+    </div>
+  </footer>
+</body>
+</html>
