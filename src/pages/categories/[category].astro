@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+
+export async function getStaticPaths() {
+  const recipes = await getCollection('recipes');
+  const categories = [...new Set(recipes.map(r => r.data.category.toLowerCase()))];
+
+  return categories.map(category => ({
+    params: { category },
+    props: {
+      category,
+      recipes: recipes.filter(r => r.data.category.toLowerCase() === category),
+    },
+  }));
+}
+
+const { category, recipes } = Astro.props;
+const sorted = recipes.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+<BaseLayout title={`Category: ${category}`} description={`All recipes in the ${category} category.`}>
+  <div class="page-header">
+    <h1>{category.charAt(0).toUpperCase() + category.slice(1)}</h1>
+    <p>{sorted.length} recipe{sorted.length !== 1 ? 's' : ''}</p>
+  </div>
+  <div class="card-grid">
+    {sorted.map((recipe) => (
+      <RecipeCard
+        title={recipe.data.title}
+        description={recipe.data.description}
+        slug={recipe.id}
+        heroImage={recipe.data.heroImage}
+        category={recipe.data.category}
+        prepTime={recipe.data.prepTime}
+        cookTime={recipe.data.cookTime}
+        tags={recipe.data.tags}
+      />
+    ))}
+  </div>
+</BaseLayout>

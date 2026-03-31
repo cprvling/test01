@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import BlogCard from '../../components/BlogCard.astro';
+
+export async function getStaticPaths() {
+  const [recipes, posts] = await Promise.all([
+    getCollection('recipes'),
+    getCollection('blog'),
+  ]);
+
+  const recipeTags = recipes.flatMap(r => r.data.tags);
+  const postTags = posts.flatMap(p => p.data.tags);
+  const allTags = [...new Set([...recipeTags, ...postTags])];
+
+  return allTags.map(tag => ({
+    params: { tag },
+    props: {
+      tag,
+      recipes: recipes.filter(r => r.data.tags.includes(tag)),
+      posts: posts.filter(p => p.data.tags.includes(tag)),
+    },
+  }));
+}
+
+const { tag, recipes, posts } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={`Tag: ${tag}`} description={`All recipes and posts tagged "${tag}".`}>
+  <div class="page-header">
+    <h1>#{tag}</h1>
+    <p>{recipes.length + posts.length} items tagged "{tag}"</p>
+  </div>
+
+  {recipes.length > 0 && (
+    <section>
+      <h2>Recipes</h2>
+      <div class="card-grid">
+        {recipes.map(recipe => (
+          <RecipeCard
+            title={recipe.data.title}
+            description={recipe.data.description}
+            slug={recipe.id}
+            heroImage={recipe.data.heroImage}
+            category={recipe.data.category}
+            prepTime={recipe.data.prepTime}
+            cookTime={recipe.data.cookTime}
+            tags={recipe.data.tags}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section>
+      <h2>Blog Posts</h2>
+      <div class="card-grid">
+        {posts.map(post => (
+          <BlogCard
+            title={post.data.title}
+            description={post.data.description}
+            slug={post.id}
+            pubDate={post.data.pubDate}
+            heroImage={post.data.heroImage}
+            tags={post.data.tags}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
