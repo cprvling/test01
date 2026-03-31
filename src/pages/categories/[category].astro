@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { category, recipes } = Astro.props;
-const sorted = recipes.sort((a: any, b: any) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const sorted = recipes.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 <BaseLayout title={`Category: ${category}`} description={`All recipes in the ${category} category.`}>
   <div class="page-header">
@@ -25,7 +25,7 @@ const sorted = recipes.sort((a: any, b: any) => b.data.pubDate.valueOf() - a.dat
     <p>{sorted.length} recipe{sorted.length !== 1 ? 's' : ''}</p>
   </div>
   <div class="card-grid">
-    {sorted.map((recipe: any) => (
+    {sorted.map((recipe) => (
       <RecipeCard
         title={recipe.data.title}
         description={recipe.data.description}
